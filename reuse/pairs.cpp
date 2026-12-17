@@ -80,14 +80,21 @@ struct Search{
         visit(n,next,free);visit(other,next,free);
     }
     void solve(){
+#ifdef SINGLE_PACKET
+        int side; cin>>side; assert(side>=1);
+        constexpr unsigned mask=1;
+#else
+        constexpr int side=1;
+        constexpr unsigned mask=3;
+#endif
         int n,a,b,c;cin>>n>>a>>b>>c;
         assert(s>0 && s<=I(W)*H && W>0 && H>0 && W<=100000 && H<=100000);
         read(anchors,n,true);read(lists[0],a,false);read(lists[1],b,false);read(lists[2],c,false);
         assert(cin.good());
-        for(h=1;h<=H && h<=s;h++) if(s%h==0 && s/h<=W){
-            w=s/h;visit({0,W-w,0,H-h},3,false);
+        for(h=side;h<=H && h<=s/side;h++) if(s%h==0 && s/h<=W){
+            w=s/h;visit({0,W-w,0,H-h},mask,false);
         }
-        for(int k=0;k<2;k++){
+        for(int k=0;k<2;k++)if(mask&(1u<<k)){
             for(int i=0;i<=10;i++)for(int j=0;j<=10;j++)if(seen[k][i][j]){
                 cout<<i<<' '<<j;
                 for(int x:cert[k][i][j])cout<<' '<<x;

@@ -134,21 +134,22 @@ def validate_cards(packet,custody):
             assert best(box,f['first'])==r['a'] and best(box,f['second'])==r['b']
     assert not cards
 
-def run(dest,external_witnesses=None):
+def run(dest,external_witnesses=None,videos=False):
     for bits in range(1,16):
         pair_bounds({i for i in range(4) if bits & (1<<i)})
     bounds,policies,summaries,runs,scopes=[],[],[],[],[]
     exp=ROOT/'experiment'
-    direct=load(exp/'precision_inputs/direct_decisions.json')
-    for scale in (0,100,10):
-        frames=load(exp/f'precision_inputs/overlap_{scale}.json')['frames']
-        witnesses=load(exp/f'results/witnesses_{scale}.json')
-        for group in ('Fan','CARD-A','CARD-B','CFD','MOT17'):
-            grouped={f['key']:f for f in frames if f['group']==group}
-            for idx,threshold in enumerate(THRESHOLDS):
-                rows=[r for r in witnesses if r['group']==group and r['threshold']==threshold]
-                codes_direct={(r['key'],r['j']):r['codes'][idx] for r in direct if r['group']==group}
-                bounds.append(bound_comparison(group,threshold,scale,rows,grouped,codes_direct))
+    if not videos:
+        direct=load(exp/'precision_inputs/direct_decisions.json')
+        for scale in (0,100,10):
+            frames=load(exp/f'precision_inputs/overlap_{scale}.json')['frames']
+            witnesses=load(exp/f'results/witnesses_{scale}.json')
+            for group in ('Fan','CARD-A','CARD-B','CFD','MOT17'):
+                grouped={f['key']:f for f in frames if f['group']==group}
+                for idx,threshold in enumerate(THRESHOLDS):
+                    rows=[r for r in witnesses if r['group']==group and r['threshold']==threshold]
+                    codes_direct={(r['key'],r['j']):r['codes'][idx] for r in direct if r['group']==group}
+                    bounds.append(bound_comparison(group,threshold,scale,rows,grouped,codes_direct))
     roots=[('MOT17',ROOT/'curator/inputs'),('TUD',ROOT/'curator/transfer'),('MOT15',HERE/'mot15_full')]
     for cohort,src in roots:
         packet=load(src/'packet.json')
@@ -197,5 +198,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('destination',type=Path)
     parser.add_argument('--mot15-witnesses',type=Path)
+    parser.add_argument('--videos',action='store_true')
     args=parser.parse_args()
-    run(args.destination,args.mot15_witnesses)
+    run(args.destination,args.mot15_witnesses,args.videos)

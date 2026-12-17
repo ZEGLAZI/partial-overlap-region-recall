@@ -53,16 +53,15 @@ def audit_ids(root):
 
 def table(root, tables):
     rows=read(root/'response_regions.csv')
-    historical=read(root/'followup_regions.csv')
-    ref={(r['key'],int(r['gt']),r['method']):float(r['value']) for r in historical}
-    external=read(root/'external_direct_regions.csv')
-    for r in external:
-        ref[r['key'],int(r['region']),'joint']=float(r['intersection_iou'])
-        ref[r['key'],int(r['region']),'direct_greedy']=float(r['direct_iou'])
-    for r in rows:
-        for m, old in [('stereo','stereo'),('joint','joint'),('direct','direct_greedy'),('all60','all60')]:
-            if abs(float(r[m])-ref[r['key'],int(r['gt']),old])>1e-12:
-                raise ValueError(f'Historical control mismatch {r["key"]} {m}')
+    controls = read(ROOT/'inputs/control_iou.csv')
+    ref = {(a['key'],int(a['gt'])):a for a in controls}
+    assert len(controls)==len(ref)==len(rows)
+    for row in rows:
+        prior=ref.pop((row['key'],int(row['gt'])))
+        for now,old in [('stereo','stereo'),('joint','intersection_iou'),('direct','direct_iou'),('all60','all60')]:
+            if prior[old] and abs(float(row[now])-float(prior[old]))>1e-12:
+                raise ValueError(f'Historical control mismatch {row["key"]} {now}')
+    assert not ref
     checks=Paired(rows)
     paired=[]
     counts=[]

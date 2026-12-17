@@ -7,7 +7,15 @@ def run(*a,stdin=None,stdout=None,cwd=None):
     subprocess.run(a,check=True,stdin=stdin,stdout=stdout,cwd=cwd,env={**os.environ,'OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'})
 def py(name,*args,**kw):run(sys.executable,'-B',ROOT/(name+'.py'),*args,**kw)
 def check(a,b):
-    if a.read_bytes()!=b.read_bytes():raise ValueError(f'Cannot reproduce {b.name}')
+    # Compare against a separately frozen digest before retaining any computed result.
+    if b.parent == ROOT/'output':
+        refs=json.loads((ROOT.parent/'output-sha256.json').read_text())
+        key='reuse/output/'+b.name
+        if refs[key]!=hashlib.sha256(a.read_bytes()).hexdigest():
+            raise ValueError(f'Cannot reproduce {b.name}')
+        shutil.copyfile(a,b)
+    elif a.read_bytes()!=b.read_bytes():
+        raise ValueError(f'Cannot reproduce {b.name}')
 def read(f):return list(csv.DictReader(f.open()))
 def digest(d):
     return {f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in d.iterdir() if f.name in ['in.dat','record.json','states','masks','queries.json','replies.dat','triples','log.json']}
@@ -54,6 +62,7 @@ def main():
     ap.add_argument('--raw',type=Path,help='Optional directory containing the pinned source files')
     ap.add_argument('--download',action='store_true',help='Fetch missing files in --raw')
     ap.add_argument('--timing',type=Path,help='Re-time the new comparison, requires --raw')
+    ap.add_argument('--videos',action='store_true',help='Use only public inputs and compare to the hash manifest')
     a=ap.parse_args()
     if (a.timing or a.download) and a.raw is None:ap.error('Specify --raw')
     if a.timing and a.timing.exists():ap.error('Choose an unused timing filename')
@@ -78,6 +87,11 @@ def main():
         arc=tmp/'previous'
         py('archive','export',arc)
         previous=replay(arc,bin,True)
+        if a.videos:
+            payload = (json.dumps([fresh,previous],sort_keys=True,indent=2)+'\n').encode()
+            assert hashlib.sha256(payload).hexdigest()==(ROOT/'expected.sha256').read_text().strip()
+            print('PASS. Video packets, query plans, replies, masks, pair and triple sets.')
+            return
         assert [fresh,previous]==json.loads((ROOT/'output/digests.json').read_text())
         timing=read(ROOT/'timing.csv')
         for method,total,median in [('scan',31261,233371040),('comparison',3117,1454894544)]:

@@ -4,37 +4,83 @@
 
 Two detectors may localize the same object with different boxes. If only its area and overlaps with reference boxes are known, several annotated rectangles may be possible. We compute the smallest and largest recall differences attained by using the **same rectangle for both detectors at every threshold**. The code also determines which annotations need another check when a new detector is evaluated.
 
-## Licence and data
+## Reproduce the study
 
-The original evaluation software is released under the [MIT licence](LICENSE). The datasets, detector outputs, pretrained models and third-party material remain subject to their own [source terms](docs/DATA_SOURCES.md). The licence for this code does not cover the article or the data. Use [CITATION.cff](CITATION.cff) for the software citation.
+Version **3.1.0** provides two ways to reproduce the comparisons. The **video experiments** run from a clean checkout and public benchmark files. They include the comparison of 31,261 pedestrian occurrences and the follow-up on 9,276 earlier occurrences. The **complete study** also needs 88 numerical files for the road measurements, controls and recorded timings. This checkout includes the [exact file list and SHA-256 digests](records/SHA256SUMS). Those 88 files are supplied separately by the corresponding author on request.
 
-## Choose a reproduction route
+The search operates on measurements and prediction lists. The annotations used to verify individual answers are kept separate from the search. No benchmark photographs, video frames, model weights or publication files are included here.
 
-| Goal | Inputs beyond the checkout | Entry point |
-|---|---|---|
-| Understand the ambiguity with three lists | Python standard library | [Small example](#1-check-the-geometry) |
-| Verify the algorithms against enumeration | C++17 compiler | [Geometry tests](#1-check-the-geometry) |
-| Recompute the six-video experiment from public inputs | 18 pinned text files, downloaded on request | [Public-source reconstruction](#2-rebuild-the-six-video-experiment) |
-| Reproduce all reported numerical comparisons from the recorded inputs | Separate evaluation archive `ESM_2.zip` | [Full replay](#3-run-the-full-numerical-replay) |
-| Recreate all eight main figures locally | Same archive and optional plotting packages | [Figures](#4-regenerate-the-figures) |
+## Quick start
 
-The repository contains source code, protocols, source identifiers and checksums. The paper, supplementary files, source images and evaluation records are kept outside Git. The six-video reconstruction runs independently of the evaluation archive. The full replay needs that archive because the raw public datasets alone do not contain the fixed predictions or the original timing records.
-
-## Environment
-
-Run the commands below from the repository root in Bash on Linux or WSL. The tested environment used CPython 3.12.16, NumPy 2.3.5, SciPy 1.17.0 and GNU g++ 14.2.0. Use Python 3.12 with `venv`, a C++17 compiler and a writable temporary directory. No GPU or model download is needed for the numerical checks.
+Use Bash on Linux or WSL with Python 3.12 and a C++17 compiler. Read the [source conditions](docs/DATA_SOURCES.md) before retrieving data. To select a specific revision after cloning use `git checkout --detach COMMIT` with its full identifier.
 
 ```bash
+git clone https://github.com/ZEGLAZI/partial-overlap-region-recall.git
+cd partial-overlap-region-recall
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python --version
 g++ --version
+python -B tools/replay.py --run videos --download --workdir ../recall-video
 ```
 
-For another C++17 compiler, set `CXX` to its executable, for example `export CXX=clang++`. Leave Python assertions enabled. Do not use `python -O` or set `PYTHONOPTIMIZE`. The two small tests work without NumPy and SciPy.
+The first run obtains 33 MOT15 text files and the official MOT17 label archive. It verifies the source digests and keeps the inputs in `../recall-cache`. The code only reads labels, geometry and detections. No video image is downloaded. To work offline afterwards, omit `--download`. To specify another cache, add `--cache PATH`. The [manual cache instructions](docs/REPRODUCTION.md#video-inputs) give all the source paths.
 
-## 1. Check the geometry
+The video run verifies **44 rows** across Tables 7, 10, S3 and S6–S8. Check `../recall-video/report/table_10.csv`. With the same prior answers and checking order the two procedures need **3,385 and 3,117 checks**. Retaining one rectangle across thresholds and comparisons saves **268 / 3,385 = 7.92%**. The first six-video experiment also has a [standalone command](#rebuild-the-six-video-experiment-from-public-inputs) using 18 public files and no MOT17 input. The [geometry tests](#check-the-geometry) need no benchmark data.
+
+## Reproduce all 18 tables
+
+Request the **88 numerical inputs for version 3.1.0** from the corresponding author using the contact given in the publication. The [dictionary](records/README.md) lists the contents. Set `--records` to the directory containing `card/`, `potholes/`, `mixed/`, `checks/`, `six/` and `timing/`. The example uses `../records`. Do not select the manifest directory inside the checkout.
+
+```bash
+python -B tools/replay.py --run verify --records ../records
+python -B tools/replay.py --run all --records ../records --download --workdir ../recall-full
+```
+
+The working directory must be new and outside the checkout. To run again, choose another name or omit `--workdir` to use temporary storage. The replay starts with fixed proposal boxes, scores, measurements and reference responses. It rebuilds the video packets and threshold witnesses, recomputes the window selection, decision bounds, rankings and numbers of checks, and summarizes the recorded timings. Python assertions must be enabled. For another C++17 compiler set `CXX` to its executable. The reference environment is CPython 3.12.16 on Linux, NumPy 2.3.5, SciPy 1.17.0 and GNU g++ 14.2.0.
+
+A successful full run reports **37 matching output digests**, **137 verified rows in 18 tables** and **268 / 3385 = 7.92%**. Open `../recall-full/report/` to inspect the CSV files. Table 2 has two panels, exported separately. Use `--run original` for the first group of analyses or `--run reuse` for the video analyses including the timing check. These modes use the same inputs as `--run all`. For the input-to-output mapping, see the [detailed protocol](docs/REPRODUCTION.md). Record the output of `git rev-parse HEAD` with the results.
+
+## Locate the results
+
+The following paths are relative to the generated directory `../recall-full/`. Run any commands in the last column there. The full command already performs these checks. A [guide to Tables S1–S8](docs/REPRODUCTION.md#files-for-the-eight-supporting-tables) lists inputs, filters and units.
+
+| Paper result | What to inspect | Output or check |
+|---|---|---|
+| Table 1 | CARD populations, 709 stereo pairs and 849 occurrences, `experiment/inputs/pairs.csv` | `report/table_01.csv` |
+| Table 2, Fig. 4a | Forced decisions and unique rectangles by anchor count, `experiment/results/anchor_prefix_regions.csv` | `report/table_02b.csv` |
+| Tables 3–4, Figs. 4b–5 | `experiment/results/paired_ranking_bounds.csv` and `paired_ranking_sensitivity.csv` | `python access_example/check.py` for the six- and seven-anchor test on 64 pothole regions |
+| Table 5, Fig. 6 | `experiment/precision_inputs/` and `experiment/results/precision_summary.csv` | `python experiment/precision_checks.py` |
+| Table 6, Figs. 1 and 3 | `v2/results/coupling.csv` and `curator/inputs/` | `v2/tables/` |
+| Table 7 | `v2/results/policies.csv`, `randomized.csv` and `replicates.csv` | `report/table_07.csv` |
+| Table 8 | `v2/profile/`, `v2/profile_mot15/` and `v2/scaling/` | `v2/tables/` |
+| Fig. 7 | Threshold witnesses, `average/results/checks.csv` and `average/results/intervals.csv` | `python average/check.py` |
+| Table 9 | `access/observations/` and `access/results/summary.csv` | `python access/check.py` |
+| Table 10, Fig. 8 | `reuse/output/results.csv`, `history.csv`, `ties.csv` and `example.json` | `python reuse/run.py` |
+
+For the first MOT17 panel use the 707 occurrences in 35 frames. For the second use the 694 occurrences in 35 different frames, identified as `later` or `Pooled-MOT17` in older files. The two TUD recordings contain 1,502 occurrences. On these two recordings, accounting for the same rectangle at all ten thresholds raises the lower endpoint from −0.29 to +2.56 percentage points.
+
+For the follow-up on the 9,276 earlier occurrences, sum `bridge_fixed` and `joint_fixed` in `reuse/output/old_ties.csv`. The totals are 3,562 and 3,225 checks. TUD-Stadtmitte contributes 288 to each. In `history.csv` the rows with `earlier=1` and `stage=checked` use only answers obtained in the forward comparison. The reverse order and full prior information are separate sensitivity analyses.
+
+## Draw the figures
+
+Run the following from the repository root after the full calculation. The examples use `../records` and `../recall-cache`. For different paths, add `--records PATH` and `--cache PATH` to the plotting command. The first plotting command generates seven figures without accessing any network resource.
+
+```bash
+python -m pip install -r requirements-figures.txt
+python -B tools/figures.py --workdir ../recall-full --out ../recall-plots
+```
+
+Figure 5 alone needs the original three photographs. Choose either of these commands to draw all eight figures. The first retrieves exactly three public images from [Rui Fan and colleagues](https://github.com/ruirangerfan/stereo_pothole_datasets/tree/a6cc8e7354da4503b0ee03d15058df131a645195/dataset2/rgb). The second reads the same files from a local directory containing `05.png`, `27.png` and `29.png`. Both check the SHA-256 digests and Git blob identifiers. The decisions illustrated in the figure are tested during the numerical replay without pixels.
+
+```bash
+python -B tools/figures.py --workdir ../recall-full --download --out ../all-figures
+python -B tools/figures.py --workdir ../recall-full --photos ../dataset2/rgb --out ../local-figures
+```
+
+For embedded base fonts in figures 2 and 4, install Ghostscript and add `--embed`. Font and PDF metadata can vary with platform.
+
+## Check the geometry
 
 ```bash
 python -B tools/example.py
@@ -52,7 +98,7 @@ The smoke test compiles the [pair solver](reuse/pairs.cpp), [joint block search]
 
 These checks use a fixed seed of 2361 for the random small images. The projection checks examine every nonempty subset of two eight-element grids. GitHub Actions uses only these data-free checks.
 
-## 2. Rebuild the six-video experiment
+## Rebuild the six-video experiment from public inputs
 
 ### Inputs
 
@@ -94,66 +140,6 @@ The difference attributable to retaining one rectangle across all three lists an
 
 For the twelve *separate* comparisons, use the `avg` rows of `results.csv` and the matched-order columns of `metric.csv`. The Jaccard bounds require 49,118 checks, the separate count ranges 31,947, the marginal counts 24,131 and the common rectangle 22,234. This experiment uses decreasing marginal width and has a different order from the previous-answer experiment.
 
-## 3. Run the full numerical replay
+## Licence and attribution
 
-Obtain **Online Resource 2** separately from the article's review materials or directly from the corresponding author at [zeglazi.oussama@gmail.com](mailto:zeglazi.oussama@gmail.com). Place the original `ESM_2.zip` beside the checkout. Do not extract and repackage it. The archive paired with software version 3.0.2 has 26,999,629 bytes and SHA-256
-
-```text
-7e05fa2b6044c0af936b4c5e13601d510d8a85014fe1b0c51551fbf9e5d2b265
-```
-
-```bash
-python -B tools/replay.py ../ESM_2.zip
-python -B tools/replay.py ../ESM_2.zip --run all --workdir ../recall-full
-```
-
-The first command verifies the outer digest, all 452 entries in the inner manifest and the byte identity of 127 files shared with this checkout. The second runs `reproduce.py` and `reuse/run.py` in a new directory. Omitting `--workdir` uses a temporary directory that is removed on exit. Use `--run original` for Tables 1–9 or `--run reuse` for the new comparisons and their controls.
-
-The complete replay checks 46 decision table fragments and 80 files of numerical results, then verifies the geometry, consultation order, historical timings and the new experiments. Expect the messages `PASS. Replayed all additional checks for 31261 targets.` and `PASS. Replayed all additional checks for 9276 targets.`. Commands exit with a nonzero status on a failed check.
-
-### Locate a result
-
-The [guide to Tables S1–S8](docs/REPRODUCTION.md#files-for-the-eight-supporting-tables) lists the inputs, filters and units for the supporting calculations.
-
-The following paths are relative to `../recall-full` after the retained replay. The full replay already runs the listed checks. The corresponding records can be examined separately.
-
-| Paper result | What to inspect | Recompute or verify |
-|---|---|---|
-| Table 1 | CARD populations, 709 stereo pairs and 849 occurrences, `data/` and `experiment/inputs/` | `python check_tables.py` and `python reproduce.py` |
-| Table 2, Fig. 4a | Forced decisions and unique rectangles by anchor count, `experiment/results/anchor_prefix_regions.csv` | `python reproduce.py` |
-| Tables 3–4, Figs. 4b–5 | `experiment/results/paired_ranking_bounds.csv` and `paired_ranking_sensitivity.csv` | `python access_example/check.py` for the six- and seven-anchor test on 64 pothole regions |
-| Table 5, Fig. 6 | `experiment/precision_inputs/` and `experiment/results/precision_summary.csv` | `python experiment/precision_checks.py` |
-| Table 6, Figs. 1 and 3 | `v2/results/coupling.csv` and `curator/inputs/` | `python v2/check.py` |
-| Table 7 | `v2/results/policies.csv`, `randomized.csv` and `replicates.csv` | `python curator/verify_new.py` and `python v2/check.py` |
-| Table 8 | `v2/profile/`, `v2/profile_mot15/` and `v2/scaling/` | `python v2/check.py` |
-| Fig. 7 | Threshold witnesses, `average/results/checks.csv` and `average/results/intervals.csv` | `python average/check.py` |
-| Table 9 | `access/observations/` and `access/results/summary.csv` | `python access/check.py` |
-| Table 10, Fig. 8 | `reuse/output/results.csv`, `history.csv`, `ties.csv` and `example.json` | `python reuse/run.py` |
-
-For the first MOT17 panel use the 707 occurrences in 35 frames. For the second use the 694 occurrences in 35 different frames, identified as `later` or `Pooled-MOT17` in older files. The two TUD recordings contain 1,502 occurrences. On these two recordings, accounting for the same rectangle at all ten thresholds raises the lower endpoint from −0.29 to +2.56 percentage points.
-
-For the follow-up on the 9,276 earlier occurrences, sum `bridge_fixed` and `joint_fixed` in `reuse/output/old_ties.csv`. The totals are 3,562 and 3,225 checks. TUD-Stadtmitte contributes 288 to each. In `history.csv` the rows with `earlier=1` and `stage=checked` use only answers obtained in the forward comparison. The reverse order and full prior information are separate sensitivity analyses.
-
-## 4. Regenerate the figures
-
-Run from the checkout root. Only plotting requires these additional packages. The command creates a new directory outside Git and regenerates every plot from its inputs.
-
-```bash
-python -m pip install -r requirements-figures.txt
-python -B tools/figures.py ../ESM_2.zip --out ../recall-figures
-```
-
-The outputs are `Fig1.pdf` through `Fig8.pdf`. With Ghostscript installed, add `--embed` to embed the base fonts in Figs. 2 and 4. Font and PDF rendering differences can change the bytes without changing the labels or numerical results.
-
-## Further checks and limitations
-
-- **Timing.** The default replay checks stored observations. To measure the second comparison locally, first populate the 18-file cache, then run `python reuse/run.py --raw ../mot15-cache --timing ../local-times.csv` from `../recall-full`. Use an unused filename. The reported medians over nine runs were 0.233 s for direct evaluation and 1.455 s for the selective procedure. The benefit is fewer consultations when access is limited.
-- **Independent geometry.** The new six-video experiment builds two C++17 implementations and compares their attainable triples. To regenerate the earlier ten-threshold witness files, run `python average/check.py --resolve` in the retained directory with a C# toolchain available. The default check verifies the stored witnesses.
-- **Raw image processing.** The complete replay starts from stored detections and candidate banks. Original stereo fitting runs and fresh SAM inference require separate model weights, raw recordings and historical experiment archives. See the [reconstruction commands](docs/REPRODUCTION.md), [source terms](docs/DATA_SOURCES.md) and [temporal implementation](reuse/README.md) for source revisions, optional packages, seeds and timing conventions.
-- **Troubleshooting.** For a checksum mismatch, check the exact file revision and line endings. Keep the Git checkout unchanged when testing byte identity. If a target directory exists, choose another name. On systems without `g++`, install a C++17 compiler before attempting the geometry tests.
-
-## Citation
-
-Please cite the software and the original dataset providers separately. See the [credits and source notices](docs/SOURCE_CREDITS.txt).
-
-The code in version 3.0.2 performs the same numerical calculations as version 3.0.1. The source notes, table index and archive checksum follow the revised presentation. To replay the previous archive, use the [corresponding revision](https://github.com/ZEGLAZI/partial-overlap-region-recall/tree/cff9b3001fb2c251d41a5161fb3138257c237cd1).
+The [MIT licence](LICENSE) covers the original evaluation software. Data and derived records retain the applicable [terms of their sources](docs/DATA_SOURCES.md), including non-commercial and share-alike conditions where applicable. See the [credits](docs/SOURCE_CREDITS.txt). Cite the software via [CITATION.cff](CITATION.cff) and cite the original data providers separately.

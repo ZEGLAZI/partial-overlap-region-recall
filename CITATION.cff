@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "Please cite this software and acknowledge the original data providers when using their datasets."
+message: "MIT covers software only. Please cite this software and acknowledge the original data providers when using their datasets."
 type: software
-title: "Exact Bounds on Differences in Region Recall from Partial Overlap Measurements — evaluation code"
-version: "3.0.2"
+title: "Exact Bounds on Differences in Region Recall from Partial Overlap Measurements — evaluation code and reproducibility manifest"
+version: "3.1.0"
 license: MIT
 repository-code: "https://github.com/ZEGLAZI/partial-overlap-region-recall"
 authors:

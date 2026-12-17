@@ -44,12 +44,12 @@ def percentile(values,level):
 def band(r):
     return '{checks50} ({checks05}--{checks95})'.format(**r)
 
-def scores():
+def scores(videos=False):
     paired=indexed(load('results/coupling.csv'),('scope','threshold','scale'))
     deterministic=indexed(load('results/policies.csv'),('scope','threshold','policy'))
     simulations=indexed(load('results/randomized.csv'),('scope','threshold','policy'))
     scopes=[r['scope'] for r in load('results/scopes.csv')]
-    collections=['CARD-A','CARD-B','Fan','CFD','MOT17',*PRIMARY]
+    collections=PRIMARY if videos else ['CARD-A','CARD-B','Fan','CFD','MOT17',*PRIMARY]
     answer=defaultdict(list)
     for name in collections:
         row=paired[name,'1/2','100']

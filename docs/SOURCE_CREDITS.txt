@@ -1,10 +1,13 @@
-Source acknowledgements for the external evaluation records
+Source acknowledgements for the evaluation records
 
 The CARD measurements are derived from the work of Gasser Elazab and colleagues. The German subsets use CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) and the Italian subset uses CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). The source also prohibits military use. See https://huggingface.co/CARD-Data.
 
-Pothole photographs: Rui Fan and colleagues, Pothole Detection Datasets. Figure 5 of the article shows cropped photographs with overlays. The three unmodified photographs for Figure 5 are supplied in the separate evaluation archive under access_example/photos (dataset2/rgb/05.png, 27.png and 29.png). Repository: https://github.com/ruirangerfan/stereo_pothole_datasets. The upstream MIT notice is reproduced below and in experiment/external/Fan_release_LICENSE.txt.
+Rui Fan and colleagues, Pothole Detection Datasets. The three photographs used to illustrate the seventh reference box can be obtained from dataset2/rgb/05.png, 27.png and 29.png at revision a6cc8e7354da4503b0ee03d15058df131a645195. The local plotting script adds crops and rectangular outlines to the original images. The photographs themselves are not distributed here.
 
-Other third-party material remains subject to the terms of its upstream source. The archive README, curator/transfer_sources.json and v2/external_sources.json identify the sources used to reconstruct the experimental records.
+https://github.com/ruirangerfan/stereo_pothole_datasets/tree/a6cc8e7354da4503b0ee03d15058df131a645195
+https://github.com/ruirangerfan/stereo_pothole_datasets/blob/a6cc8e7354da4503b0ee03d15058df131a645195/LICENSE
+
+See docs/DATA_SOURCES.md for the source terms, credits and transformations of the remaining numerical records, including MOTChallenge and CrackForest. The following notice applies to the source photographs.
 
 MIT License
 
@@ -28,4 +31,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Figure 8 shows derived counts and rectangle coordinates. The six additional MOT15 videos use the source revisions and file digests listed in reuse/sources.json of Online Resource 2. Source annotation files for these six videos are not included.
+Figure 8 shows derived counts and rectangle coordinates. The six additional MOT15 videos use the source revisions and file digests listed in reuse/sources.json. Source annotation files for these six videos are not included.

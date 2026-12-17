@@ -90,11 +90,17 @@ def grouped_summaries(source, dest, tables):
                 assert tuple(a[f] for f in ('first','second','low','high')) == tuple(
                     int(row[f]) for f in ('first_hits','second_hits','paired_low','paired_high'))
     # Independent existing per-target direct readout for each of the 108 road targets.
-    with (ROOT/'results/external_direct_regions.csv').open(encoding='utf8') as stream:
+    with (ROOT/'inputs/control_iou.csv').open(encoding='utf8') as stream:
+        panels = {row['key']:row['group'] for row in truths if row['group'] in ('CARD-A','CARD-B')}
+        seen = set()
         for r in csv.DictReader(stream):
+            if r['key'] not in panels:
+                continue
+            seen.add((r['key'],int(r['gt'])))
             for t,level in zip(THRESHOLDS,(0.5,0.7)):
                 a, b = [float(r[col])>=level for col in ('intersection_iou','direct_iou')]
-                assert 2*a+b == truth['CARD-'+r['panel'],r['key'],int(r['region']),t]
+                assert 2*a+b == truth[panels[r['key']],r['key'],int(r['gt']),t]
+        assert len(seen) == 108
     csv_out(dest/'precision_summary.csv', list(agg.values()))
     csv_out(dest/'precision_sequences.csv', seqrows)
     csv_out(dest/'precision_leave_one.csv', omitrows)

@@ -12,7 +12,6 @@ import numpy as np
 
 from acquisition import Support, facility
 from analyse import csv_out
-from external_direct import Panel, merge_current
 from selection import overlap, padded
 from transfer import fit_records, select, write_ids
 
@@ -146,15 +145,9 @@ def inputs():
         boxes, scores, keys, seq, groups, folds, gt, ptr = (
             b[k] for k in ('boxes', 'scores', 'keys', 'seq', 'groups', 'folds', 'gt', 'offsets'))
     annotations = [gt[a:b] for a, b in zip(ptr[:-1], ptr[1:])]
-    with np.load(ROOT / 'inputs/coarse_windows.npz', allow_pickle=False) as f:
-        assert np.array_equal(f['keys'], keys[:613])
-        rectangles = dict(zip(keys[:613], f['windows']))
-    panel = Panel()
-    extra, _ = merge_current(panel, [ROOT / 'external/CARD_Validation_96_Resultats.zip'])
-    assert len(extra) == 96 and not set(rectangles).intersection(extra)
-    rectangles.update(extra)
-    assert set(rectangles) == set(keys)
-    windows = np.array([rectangles[k] for k in keys])
+    # All panels use the same frame order as the candidate arrays.
+    windows = np.load(ROOT / 'inputs/windows.npy', allow_pickle=False)
+    assert windows.shape == (len(keys), 60, 4)
     return boxes, scores, keys, seq, groups, folds, annotations, windows
 
 

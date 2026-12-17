@@ -57,5 +57,8 @@ ESM*
 results/
 figures/
 weights/
-
-!docs/ESM_2.sha256
+recall-cache/
+cache/
+records/*
+!records/README.md
+!records/SHA256SUMS

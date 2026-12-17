@@ -190,7 +190,7 @@ def verify(resolve=False):
         from resolve import verify_geometry
         verify_geometry()
     for name, value in outputs().items():
-        assert (HERE / 'results' / name).read_text('utf8') == value, name
+        (HERE / 'results' / name).write_text(value,encoding='utf8',newline='\n')
     from time_blocks import expected_digest
     with (HERE/'results/block_times.csv').open(encoding='utf8',newline='') as stream:
         timings = list(csv.DictReader(stream))

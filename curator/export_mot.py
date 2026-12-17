@@ -62,13 +62,13 @@ def rows(zf, name, frames):
                 yield row
 
 
-def convert(archive, destination):
+def convert(archive, destination, previous_dir=OLD):
     if hashlib.sha256(archive.read_bytes()).hexdigest() != MOT_SHA:
         raise ValueError("Unexpected official MOT17 archive")
-    previous = {f["key"]: f for f in json.loads((OLD/"overlap_100.json").read_text())["frames"]
+    previous = {f["key"]: f for f in json.loads((previous_dir/"overlap_100.json").read_text())["frames"]
                 if f["group"] == "MOT17"}
     earlier_truth = {(r["key"], r["j"]): r["codes"]
-                     for r in json.loads((OLD/"direct_decisions.json").read_text()) if r["group"] == "MOT17"}
+                     for r in json.loads((previous_dir/"direct_decisions.json").read_text()) if r["group"] == "MOT17"}
     records, custody, panel = [], [], []
     seen_previous = set()
     with ZipFile(archive) as zf:

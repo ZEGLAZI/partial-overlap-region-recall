@@ -13,7 +13,22 @@ There are two offline checks. Run both from the extracted archive root. The firs
     python reproduce.py
     python reuse/run.py
 
-The second command reproduces Table 10, Fig. 8 data and Tables S60–S63. See reuse/README.md for dependencies, individual steps, the two public repositories, exact input digests, optional source reconstruction and timing. For the six additional MOT15 videos, the reference measurements were saved before generating the two comparisons. Reuse of previous answers was investigated in a separate analysis. Old overlap packets were retained for the follow-up.
+The second command reproduces Table 10, Fig. 8 data and Tables S6–S8. See reuse/README.md for dependencies, individual steps, the two public repositories, exact input digests, optional source reconstruction and timing. For the six additional MOT15 videos, the reference measurements were saved before generating the two comparisons. Reuse of previous answers was investigated in a separate analysis. Old overlap packets were retained for the follow-up.
+
+### Files for the eight supporting tables
+
+Paths below refer to the extracted numerical archive. For a full replay use the two commands above. Diagnostic outputs retained for regression checks keep their original filenames.
+
+| Table | Files relative to the extracted archive | Selection |
+|---|---|---|
+| S1 | `experiment/results/response_counts.csv` | Select `joint` and `direct` at 0.5. Compare the full and reduced lists on each of the five populations. |
+| S2 | `experiment/results/precision_sequences.csv`, `precision_leave_one.csv` in the same folder | Select the Fan series at scale 100, at both thresholds. |
+| S3 | `v2/results/coupling.csv`, `v2/results/policies.csv` | Use threshold 7/10, with scale 100 for the bounds. |
+| S4 | `average/results/intervals.csv`, `average/results/checks.csv` | Multiply the count gaps by 10/N for percentage points. For checks select width order. |
+| S5 | `access/results/summary.csv` | Compare full, early and width. Divide local times in milliseconds by 1,000 for seconds. |
+| S6 | `reuse/output/results.csv` | Select `avg` for B1 and B2. Retain the common bounds and observed differences in counts. |
+| S7 | `reuse/output/archive.csv`, `reuse/output/old_ties.csv` | Use the checked rows for the forward comparison. The bridge and joint columns correspond to Dt and D. |
+| S8 | `reuse/output/ties.csv`, `reuse/output/old_ties.csv` | Subtract joint from bridge in file order. The bridge difference quantiles use paired permutations. |
 
 ## Which MOT17 panel is used?
 
@@ -38,18 +53,18 @@ Running `python reproduce.py` also verifies the 46 existing table and text fragm
 
 The standard replay extracts no annotation coordinates for use by the geometric evaluator. Its inputs are image dimensions, target areas, anchor measurements and the box lists. Some files elsewhere in this archive contain the original target rectangles solely for reproducing the curator's answers. The initial benchmark records were reconstructed retrospectively. See reuse/ for the study of subsequent queries.
 
-To reproduce the new comparisons separately, run `python v2/check.py`. This command uses only Python and NumPy. It recomputes feasible pairs, the marginal and common-target comparisons, deterministic and randomized orders, all target-specific exchanges and the numeric rows of main Tables 6–8 and supplementary Tables S8–S12. It verifies the recorded timings against their underlying run files. Wall times depend on the machine. To measure them again, use the commands below.
+To reproduce the new comparisons separately, run `python v2/check.py`. This command uses only Python and NumPy. It recomputes feasible pairs, the marginal and common-target comparisons, deterministic and randomized orders, all target-specific exchanges and the numeric rows of Tables 6–8, together with the threshold and timing controls. It verifies the recorded timings against their underlying run files. Wall times depend on the machine. To measure them again, use the commands below.
 
 | Result | Input or output in this archive | Command |
 | --- | --- | --- |
 | Separate and common-target bounds, with the two endpoint gains (Fig. 1, Table 6) | `v2/results/coupling.csv` contains all 64 comparisons, including thresholds, precision, whole-list containment and gains with no identical box between the two query lists. | `python v2/check.py` |
 | Example of opposite decisions on one pedestrian (Fig. 3) | `curator/inputs/packet.json` and `witnesses.json`, MOT17-10/33, target index 18, threshold 1/2. | `python v2/witness_figure.py example.pdf` (ReportLab) |
-| Decision order and openings (Table 7, Tables S8–S10) | `v2/results/policies.csv`, `randomized.csv`, `replicates.csv` and `scopes.csv`. The latter three files share the same directory. | `python v2/check.py` |
+| Decision order and openings (Tables 7 and S3) | `v2/results/policies.csv`, `randomized.csv`, `replicates.csv` and `scopes.csv`. The latter three files share the same directory. | `python v2/check.py` |
 | Request a pair of hit bits at a time | `v2/exchange_results.csv` lists the stopping bounds and transcript digest for 36 requester/custodian sessions. | `python v2/exchange.py my_sessions.csv` |
-| Verified solver costs (Table 8, Tables S11–S12) | `v2/profile/`, `v2/profile_mot15/`, `v2/scaling/`, `v2/milp_runs.csv`, `v2/milp_witnesses.json`. | `python v2/check.py` |
-| Access to original boxes (Table 9, Tables S57–S59) | `access/observations/` and `access/results/`. | `python access/check.py` |
+| Verified solver costs (Table 8 and Section S3) | `v2/profile/`, `v2/profile_mot15/`, `v2/scaling/`, `v2/milp_runs.csv`, `v2/milp_witnesses.json`. | `python v2/check.py` |
+| Access to original boxes (Tables 9 and S5) | `access/observations/` and `access/results/`. | `python access/check.py` |
 
-### Cost of access (Section 7.8 and Section S35 of Online Resource 1)
+### Cost of access (Section 7.8 and Section S5 of Online Resource 1)
 
 The access protocol in the external file `access/README.md` gives the measurement commands, quantities and units. The replay verifies the stopping points, frame openings and bytes, and recomputes the tables and hypothetical costs from separate measurements of geometric search and service time. All timing runs are local. The owner can also return two hit counts in one request. Additional time per annotation, opening or request is varied only in the scenario calculations.
 
@@ -61,9 +76,9 @@ The three original colour images in `access_example/photos/` come from `dataset2
 
 For the optional plot, install NumPy, Pillow, ReportLab and pypdf and run `python access_example/figure.py Fig5.pdf`. The source credit and permission notice appear in `SOURCE_CREDITS.txt` and `experiment/external/Fan_release_LICENSE.txt`.
 
-### Recall over ten thresholds (Fig. 7 and Tables S55–S56)
+### Recall over ten thresholds (Fig. 7 and Table S4)
 
-The following command verifies the witness for each attainable pair of threshold counts and the subset sufficient for arbitrary nonnegative weights. It checks the binary projections against the previously computed decision pairs at 0.50 and 0.70, then replays the annotation requests. It regenerates the two supplementary table bodies and the bounds used in the figure using Python and NumPy.
+The following command verifies the witness for each attainable pair of threshold counts and the subset sufficient for arbitrary nonnegative weights. It checks the binary projections against the previously computed decision pairs at 0.50 and 0.70, then replays the annotation requests. It verifies the two sets of supporting records and the bounds used in the figure using Python and NumPy.
 
 ```sh
 python average/check.py
@@ -124,7 +139,7 @@ For the original width, file, random and exhaustive comparisons on the second MO
 python curator/verify_new.py
 ```
 
-The program rebuilds the two sets of witnesses with a solver isolated from the answer files, verifies each returned rectangle, reproduces 22,000 random-order runs and the per-frame access counts, and checks the inputs to Table 7 and Tables S6 and S7 against their source CSVs. Figure 1(b) uses the pooled MOT17 calculation. The results can also be inspected directly in `curator/results/sequences.csv`, `budgets.csv`, `random_counts.csv` and `frame_access.csv`. The latter analysis was added after the specified query-order comparison. See `curator/README.md` for the raw-source checks, the optional separate block solver and the reader protocol.
+The program rebuilds the two sets of witnesses with a solver isolated from the answer files, verifies each returned rectangle, reproduces 22,000 random-order runs and the per-frame access counts, and checks the inputs to Table 7 and the per-video checks against their source CSVs. Figure 1(b) uses the pooled MOT17 calculation. The results can also be inspected directly in `curator/results/sequences.csv`, `budgets.csv`, `random_counts.csv` and `frame_access.csv`. The latter analysis was added after the specified query-order comparison. See `curator/README.md` for the raw-source checks, the optional separate block solver and the reader protocol.
 
 ## Compare two lists using only the partial record
 
@@ -146,7 +161,7 @@ python experiment/precision_evaluate.py experiment/precision_inputs/overlap_100.
 python experiment/precision_checks.py
 ```
 
-The evaluator and three imports (`precision_geometry.py`, `rectangle_geometry.py` and `paired_rectangles.py`) can be copied into an empty folder with only the packet and NumPy. The output supplies one witness for every attainable list-decision pair at each threshold (0.50 and 0.70). Pair keys are `2 * first_hit + second_hit`. The stored scales are 0 for exact counts, 100 for hundredths and 10 for tenths. The reference witness files are under `experiment/results/`. The separate `direct_decisions.json` is used only after evaluation, for Table 5, Tables S3–S5 and the retrospective review exercise in Figure 6. To regenerate Figure 6 with ReportLab installed, run `python make_recheck_figure.py`.
+The evaluator and three imports (`precision_geometry.py`, `rectangle_geometry.py` and `paired_rectangles.py`) can be copied into an empty folder with only the packet and NumPy. The output supplies one witness for every attainable list-decision pair at each threshold (0.50 and 0.70). Pair keys are `2 * first_hit + second_hit`. The stored scales are 0 for exact counts, 100 for hundredths and 10 for tenths. The reference witness files are under `experiment/results/`. The separate `direct_decisions.json` is used only after evaluation, for Tables 5 and S2 and the retrospective review exercise in Figure 6. To regenerate Figure 6 with ReportLab installed, run `python make_recheck_figure.py`.
 
 At IoU 0.50 the hundredth packet gives disparity-minus-Selective-Search bounds of [6, 19] hits on Fan and Faster-R-CNN-minus-SDP bounds of [−272, 199] hits on MOT17. The signed difference on 418 of 707 pedestrians is already fixed. Recovering the complete gap needs 289 responses, while the observed sign is established after 185 in decreasing-width order or 223 in file order. CrackForest contributes 211 components from all 118 annotated images. The observed black-top-hat-minus-Canny gap is −7. The hundredth record fixes 191 contributions, and 10 or 14 responses establish the order.
 
@@ -169,22 +184,22 @@ Programs without a path are in `experiment/`. Output filenames are in `experimen
 
 | Manuscript or supplement | Data and program | Check |
 | --- | --- | --- |
-| Table 1, S15–S23, S31–S32, S44 | `data/`, `check_tables.py` | Population counts, historical output ranking, point choices, placement changes and calibration. |
-| Table 2, Figure 4(a), Tables S41 and S1 | `overlap_bounds.py`, `joint_cells.py`, `rectangle_bounds.py`, `anchor_prefixes.py`, `record_examples.py` | Single-anchor bounds, enforced joint counts, shape restriction, number of placements and forced decisions by anchor count. `make_results_figure.py` plots `anchor_prefix_regions.csv`. |
-| Sections 4.3–4.4, Figure 4(b), Tables 3–4 and S2 | `paired_rectangles.py`, `other_readouts.py`, `paired_ranking.py`, `ranking_sensitivity.py` | Marginal method bounds, paired attainable decision patterns and ranking bounds for each prefix. `paired_ranking_witnesses.csv` stores the corresponding rectangles. Reversed-order and stricter-threshold checks are in `paired_ranking_sensitivity.csv`. `make_results_figure.py` plots the attainable bounds from `paired_ranking_bounds.csv`. |
-| Figure 5, Section S2 | `access_example/check.py`, `access_example/figure.py` | All three changed regions at the first strict ordering on the 64 pothole components. |
-| Table 5, Figure 6, Tables S3–S5 | `precision_evaluate.py`, `precision_summary.py`, `precision_inputs/` | All three precision settings, witnesses, known signed contributions and retrospective curator counts. |
-| Figure 1(b), Table 7, Tables S6 and S7 | `curator/verify_new.py`, `v2/comparison_figure.py`, `curator/results/` | New MOT17 frames, two TUD recordings, fixed orders, random and exhaustive controls and the hindsight minimum. |
-| Table S14 | `ivc_summaries.py`, `response_counts.csv`, `fan_counts.csv` | Direct training boxes, intersecting training windows, stereo order and the full bank on six populations. |
-| Table S50, Figure S2, Tables S28–S30 and S33 | `acquisition.py`, `acquisition_tables.py`, `support_ablation.py`, `transfer_tables.py` | Matched query budgets, original control selection, support ablations and direct training-box coverage. `make_main_budget_figure.py` uses `acquisition_counts.csv` and the archived thirty-window direct-box counts. |
-| Tables S51, S34 and S35 | `transfer.py`, `transfer_tables.py`, `followup_stages.csv`, `followup_sequences.csv`, `followup_sensitivity.csv`, `followup_allocation.csv` | Reachability, paired changes by sequence, temporal thinning and budget allocation. |
-| Tables S52, S36 and S37 | `external_direct.py`, `external_tables.py`, `external_direct_panels.csv`, `external_direct_sequences.csv` | Two panels, both thresholds, fixed-rank benchmarks, removal of the dominant sequence and failure-stage comparison. |
-| Section S30, Tables S53, S38 and S42 | `window_response.py`, `response_tables.py`, `prefix_schedule.py`, `response_prefix.csv`, `prefix_predictions.csv` | Output IDs, shared prefixes, minimal generating windows and changed region outcomes. |
-| Table S54, Figure S3, Tables S39 and S40 | `fan_evaluate.py`, `fan_camera_design.json`, `fan_counts.csv`, `fan_output_regions.csv`, `fan_selective_pools.csv`, `mmr_fan_stages.csv` | Public camera, per-series results, direct readouts, proposal availability and the two MMR weights. `make_fan_figure.py` uses the first frame from each series and the component with the largest enclosing-box area on the evaluation grid. |
-| S24–S27, S45 and S46 | `historical.py`, `list_oracle.py`, `run_lists.py`, `analyse.py`, `historical_region_hits.csv`, `oracle_witnesses.csv` | Matched 22/31 choice and priority, exact available unions and post-segmentation set selection. |
-| S43 and S49 | `fan_timing_table.py`, `ivc_summaries.py`, `external/fan_timing.json`, `external/fan_repeat_times.json` | Six archived prepared-input runs and eighteen file-to-output runs with output-ID checks. |
-| S47 and S48 | `prompt_controls.py`, `fan_failure_trace.csv`, `matched_prompt_controls.csv` | Disjoint failures, weight selection on B1, fixed and adaptive prompt controls. |
-| S13 | `cell_workload.py`, `cell_certificate_workload.csv`, `external/cell_generation_profile.json`, `external/joint_cell_certificates.json` | Frame partitions, 142 integer certificates, integer solver calls and the measured generation and checking times. |
+| Table 1 | `data/`, `check_tables.py` | Population counts, historical output ranking, point choices, placement changes and calibration. |
+| Table 2 and Figure 4(a) | `overlap_bounds.py`, `joint_cells.py`, `rectangle_bounds.py`, `anchor_prefixes.py`, `record_examples.py` | Single-anchor bounds, enforced joint counts, shape restriction, number of placements and forced decisions by anchor count. `make_results_figure.py` plots `anchor_prefix_regions.csv`. |
+| Sections 4.3–4.4, Figure 4(b) and Tables 3–4 | `paired_rectangles.py`, `other_readouts.py`, `paired_ranking.py`, `ranking_sensitivity.py` | Marginal method bounds, paired attainable decision patterns and ranking bounds for each prefix. `paired_ranking_witnesses.csv` stores the corresponding rectangles. Reversed-order and stricter-threshold checks are in `paired_ranking_sensitivity.csv`. `make_results_figure.py` plots the attainable bounds from `paired_ranking_bounds.csv`. |
+| Figure 5 | `access_example/check.py`, `access_example/figure.py` | All three changed regions at the first strict ordering on the 64 pothole components. |
+| Table 5, Figure 6 and Table S2 | `precision_evaluate.py`, `precision_summary.py`, `precision_inputs/` | All three precision settings, witnesses, known signed contributions and retrospective curator counts. |
+| Figure 1(b) and Table 7 | `curator/verify_new.py`, `v2/comparison_figure.py`, `curator/results/` | New MOT17 frames, two TUD recordings, fixed orders, random and exhaustive controls and the hindsight minimum. |
+| Table S1 | `ivc_summaries.py`, `response_counts.csv`, `fan_counts.csv` | Direct training boxes, intersecting training windows, stereo order and the full bank on six populations. |
+| Window budget controls | `acquisition.py`, `acquisition_tables.py`, `support_ablation.py`, `transfer_tables.py` | Matched query budgets, original control selection, support ablations and direct training-box coverage. `make_main_budget_figure.py` uses `acquisition_counts.csv` and the archived thirty-window direct-box counts. |
+| Transfer checks | `transfer.py`, `transfer_tables.py`, `followup_stages.csv`, `followup_sequences.csv`, `followup_sensitivity.csv`, `followup_allocation.csv` | Reachability, paired changes by sequence, temporal thinning and budget allocation. |
+| Additional panels | `external_direct.py`, `external_tables.py`, `external_direct_panels.csv`, `external_direct_sequences.csv` | Two panels, both thresholds, fixed-rank benchmarks, removal of the dominant sequence and failure-stage comparison. |
+| Selection controls | `window_response.py`, `response_tables.py`, `prefix_schedule.py`, `response_prefix.csv`, `prefix_predictions.csv` | Output IDs, shared prefixes, minimal generating windows and changed region outcomes. |
+| Pothole controls | `fan_evaluate.py`, `fan_camera_design.json`, `fan_counts.csv`, `fan_output_regions.csv`, `fan_selective_pools.csv`, `mmr_fan_stages.csv` | Public camera, per-series results, direct readouts, proposal availability and the two MMR weights. `make_fan_figure.py` uses the first frame from each series and the component with the largest enclosing-box area on the evaluation grid. |
+| Earlier list comparisons | `historical.py`, `list_oracle.py`, `run_lists.py`, `analyse.py`, `historical_region_hits.csv`, `oracle_witnesses.csv` | Matched 22/31 choice and priority, exact available unions and post-segmentation set selection. |
+| Timing checks | `fan_timing_table.py`, `ivc_summaries.py`, `external/fan_timing.json`, `external/fan_repeat_times.json` | Six archived prepared-input runs and eighteen file-to-output runs with output-ID checks. |
+| Prompt checks | `prompt_controls.py`, `fan_failure_trace.csv`, `matched_prompt_controls.csv` | Disjoint failures, weight selection on B1, fixed and adaptive prompt controls. |
+| Section S3 | `cell_workload.py`, `cell_certificate_workload.csv`, `external/cell_generation_profile.json`, `external/joint_cell_certificates.json` | Frame partitions, 142 integer certificates, integer solver calls and the measured generation and checking times. |
 
 Candidate `15*i+j` is zero-based window `i` and mask `j`. The `*_ids.npz` files preserve the selected indices. Region records contain the frame key and within-frame component index. Sequence-bootstrap intervals use 20,000 draws and seed 12122026. The Fan comparisons describe three series.
 
@@ -219,7 +234,7 @@ python experiment/historical.py --archives /path/to/archives
 python experiment/coarse_geometry.py /path/to/archives/CARD_E8_COMPLET.zip
 ```
 
-The source CARD recordings and their respective licences are available through the dataset project. German example images in the manuscript and supplement have been cropped and overlaid. [CARD datasets](https://huggingface.co/CARD-Data)
+The source CARD recordings and their respective licences are available through the dataset project. The article reports numerical comparisons on CARD. Its road photographs in Figure 5 come from the separate pothole dataset of Fan and colleagues. [CARD datasets](https://huggingface.co/CARD-Data)
 
 ## Additional stereo validation
 
@@ -241,7 +256,7 @@ To regenerate the stereo coordinates from the original images, open `CARD_Valida
 
 ## Regenerate the quantitative plots
 
-With ReportLab installed, `python v2/comparison_figure.py comparison.pdf` recreates Figure 1 and `python v2/witness_figure.py example.pdf` recreates Figure 3. The commands below rebuild, in order, Figure S1 (stereo windows), Figure 2 (partial record), Figure 4 (anchor information), Figure S2 (per-window budgets), Figure S6 (output-budget curves) and Figure S5 (placement controls). `python make_recheck_figure.py` recreates Figure 6.
+With ReportLab installed, `python v2/comparison_figure.py comparison.pdf` recreates Figure 1 and `python v2/witness_figure.py example.pdf` recreates Figure 3. The commands below rebuild, in order, a diagnostic view of stereo windows, Figure 2 (partial record), Figure 4 (anchor information) and three optional diagnostics for window budgets, output budgets and placements. `python make_recheck_figure.py` recreates Figure 6.
 
 ```sh
 python make_method_figure.py
@@ -275,7 +290,7 @@ In the separate comparison environment, install `opencv-contrib-python-headless=
 python experiment/fan_selective.py /path/to/stereo_pothole_datasets
 ```
 
-Back in the replay environment, Figure S3 can be regenerated with NumPy, Pillow and ReportLab installed, using `python make_fan_figure.py /path/to/stereo_pothole_datasets`. It uses the first frame from each series and the component with the largest enclosing-box area on the evaluation grid in that frame. The source notice for cropped Fan images is in `experiment/external/Fan_release_LICENSE.txt`. The saved input-hash manifest belongs to the published compact replay. Use the original extracted tree for its equality checks; raw reconstructions and fresh timings belong in the working copy. A full raw rerun may have numerical differences on a different backend. The checked compact inputs and the commands above specify which measurements are being compared.
+Back in the replay environment, an optional view of the three series can be generated with NumPy, Pillow and ReportLab installed, using `python make_fan_figure.py /path/to/stereo_pothole_datasets`. It uses the first frame from each series and the component with the largest enclosing-box area on the evaluation grid in that frame. The source notice for cropped Fan images is in `experiment/external/Fan_release_LICENSE.txt`. Keep the original extracted archive unchanged for verification. Run raw reconstructions and new timings in a separate working copy. A full raw rerun may have numerical differences on a different backend. The checked compact inputs and the commands above specify which measurements are being compared.
 
 ## Rebuilding the new controls
 

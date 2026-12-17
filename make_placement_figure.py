@@ -1,4 +1,4 @@
-"""Rebuild the four small-region contrasts used in supplementary Figure S5 from window_paired.csv."""
+"""Rebuild the four small-region contrasts for the optional placement check from window_paired.csv."""
 import csv
 from pathlib import Path
 

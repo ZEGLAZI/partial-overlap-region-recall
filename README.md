@@ -1,9 +1,12 @@
-# Region recall from partial box overlaps
+# Exact Bounds on Differences in Region Recall from Partial Overlap Measurements
 
-Research code for *Comparing region recall from partial box overlaps and previous detection results*  
 [Oussama Zeglazi](https://orcid.org/0000-0002-5451-5996) · LRIT URAC 29, Faculty of Sciences, Mohammed V University, Rabat, Morocco
 
 Two detectors may localize the same object with different boxes. If only its area and overlaps with reference boxes are known, several annotated rectangles may be possible. We compute the smallest and largest recall differences attained by using the **same rectangle for both detectors at every threshold**. The code also determines which annotations need another check when a new detector is evaluated.
+
+## Licence and data
+
+The original evaluation software is released under the [MIT licence](LICENSE). The datasets, detector outputs, pretrained models and third-party material remain subject to their own [source terms](docs/DATA_SOURCES.md). The licence for this code does not cover the article or the data. Use [CITATION.cff](CITATION.cff) for the software citation.
 
 ## Choose a reproduction route
 
@@ -93,10 +96,10 @@ For the twelve *separate* comparisons, use the `avg` rows of `results.csv` and t
 
 ## 3. Run the full numerical replay
 
-Obtain **Online Resource 2** separately from the article's review materials or directly from the corresponding author at [zeglazi.oussama@gmail.com](mailto:zeglazi.oussama@gmail.com). Place the original `ESM_2.zip` beside the checkout. Do not extract and repackage it. The exact archive used for this software version has 26,998,205 bytes and SHA-256
+Obtain **Online Resource 2** separately from the article's review materials or directly from the corresponding author at [zeglazi.oussama@gmail.com](mailto:zeglazi.oussama@gmail.com). Place the original `ESM_2.zip` beside the checkout. Do not extract and repackage it. The archive paired with software version 3.0.2 has 26,999,629 bytes and SHA-256
 
 ```text
-b186d3d2f5ec760be1839a3d04e1314d2f360762bd33b63e05cde8bdf3399bf6
+7e05fa2b6044c0af936b4c5e13601d510d8a85014fe1b0c51551fbf9e5d2b265
 ```
 
 ```bash
@@ -104,11 +107,13 @@ python -B tools/replay.py ../ESM_2.zip
 python -B tools/replay.py ../ESM_2.zip --run all --workdir ../recall-full
 ```
 
-The first command verifies the outer digest, all 451 entries in the inner manifest and the byte identity of 127 files shared with this checkout. The second runs `reproduce.py` and `reuse/run.py` in a new directory. Omitting `--workdir` uses a temporary directory that is removed on exit. Use `--run original` for Tables 1–9 or `--run reuse` for the new comparisons and their controls.
+The first command verifies the outer digest, all 452 entries in the inner manifest and the byte identity of 127 files shared with this checkout. The second runs `reproduce.py` and `reuse/run.py` in a new directory. Omitting `--workdir` uses a temporary directory that is removed on exit. Use `--run original` for Tables 1–9 or `--run reuse` for the new comparisons and their controls.
 
 The complete replay checks 46 decision table fragments and 80 files of numerical results, then verifies the geometry, consultation order, historical timings and the new experiments. Expect the messages `PASS. Replayed all additional checks for 31261 targets.` and `PASS. Replayed all additional checks for 9276 targets.`. Commands exit with a nonzero status on a failed check.
 
 ### Locate a result
+
+The [guide to Tables S1–S8](docs/REPRODUCTION.md#files-for-the-eight-supporting-tables) lists the inputs, filters and units for the supporting calculations.
 
 The following paths are relative to `../recall-full` after the retained replay. The full replay already runs the listed checks. The corresponding records can be examined separately.
 
@@ -149,4 +154,6 @@ The outputs are `Fig1.pdf` through `Fig8.pdf`. With Ghostscript installed, add `
 
 ## Citation
 
-Use [CITATION.cff](CITATION.cff) for the software record. Cite the relevant dataset providers separately. The [source notices](docs/SOURCE_CREDITS.txt) and upstream terms remain applicable. No blanket licence is granted for third-party material.
+Please cite the software and the original dataset providers separately. See the [credits and source notices](docs/SOURCE_CREDITS.txt).
+
+The code in version 3.0.2 performs the same numerical calculations as version 3.0.1. The source notes, table index and archive checksum follow the revised presentation. To replay the previous archive, use the [corresponding revision](https://github.com/ZEGLAZI/partial-overlap-region-recall/tree/cff9b3001fb2c251d41a5161fb3138257c237cd1).

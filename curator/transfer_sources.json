@@ -1,0 +1,56 @@
+[
+  {
+    "seq": "TUD-Campus",
+    "kind": "gt",
+    "repo": "cheind/py-motmetrics",
+    "ref": "e5ae766fab03b804f485d7c95ee1809b94d32dcc",
+    "path": "motmetrics/data/TUD-Campus/gt.txt",
+    "sha": "182d09a1683b0e87349b00661d9cdcc1ffaf39df",
+    "sha256": "6ea5c56dffa72db2d286bf3c4593465583bfe43e9ecaa110001ccce2c4d10e39"
+  },
+  {
+    "seq": "TUD-Campus",
+    "kind": "test",
+    "repo": "cheind/py-motmetrics",
+    "ref": "e5ae766fab03b804f485d7c95ee1809b94d32dcc",
+    "path": "motmetrics/data/TUD-Campus/test.txt",
+    "sha": "64b0fe10e177ea92dd9bbe0e9385d721edb33982",
+    "sha256": "51a461e9aa7513a45b3e6abb67ffab139380114d94606bbfe1e3c7b7b5a3860b"
+  },
+  {
+    "seq": "TUD-Campus",
+    "kind": "det",
+    "repo": "abewley/sort",
+    "ref": "2236dff5019565958b84df7d871d41cc1db58ac7",
+    "path": "data/train/TUD-Campus/det/det.txt",
+    "sha": "6d81f139c02cadfdbb851aea8330c42b567cd96b",
+    "sha256": "99ab27c988173b6b6fc7b9f1dcc5320e8dc94223cf3cce293682b906c065979e"
+  },
+  {
+    "seq": "TUD-Stadtmitte",
+    "kind": "gt",
+    "repo": "cheind/py-motmetrics",
+    "ref": "e5ae766fab03b804f485d7c95ee1809b94d32dcc",
+    "path": "motmetrics/data/TUD-Stadtmitte/gt.txt",
+    "sha": "c3bd759ab1f75943e199b0792fa5bd804e353973",
+    "sha256": "009b3ef8df68c963fd8104350083fd6bc9798b6b435858b99dbd1385cfbde873"
+  },
+  {
+    "seq": "TUD-Stadtmitte",
+    "kind": "test",
+    "repo": "cheind/py-motmetrics",
+    "ref": "e5ae766fab03b804f485d7c95ee1809b94d32dcc",
+    "path": "motmetrics/data/TUD-Stadtmitte/test.txt",
+    "sha": "3ad95599f860793707f15838e4cc8840fc13d065",
+    "sha256": "436a44a82972ffed43c79642a8c350653e770c21257ad1af1a621eb2a07d9f2d"
+  },
+  {
+    "seq": "TUD-Stadtmitte",
+    "kind": "det",
+    "repo": "abewley/sort",
+    "ref": "2236dff5019565958b84df7d871d41cc1db58ac7",
+    "path": "data/train/TUD-Stadtmitte/det/det.txt",
+    "sha": "43f477868aadbe2422ae63999e4fc54c30ac0183",
+    "sha256": "945b906548a09b0b5f7a39befe11f96860b0a92dca25d6df813ec73e1246f473"
+  }
+]

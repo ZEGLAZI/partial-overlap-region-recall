@@ -1,0 +1,26 @@
+{
+  "version": "2026-12-13.1",
+  "design": "Fixed before generating results for the additional frames. The original seven videos and the earlier pooled comparison were already known.",
+  "data": "Official MOT17Labels.zip; SHA-256 0aa79322e91583369f42f17c4d79a0b145380d8732487bba59272048dc82b2b9.",
+  "sample": "All seven training videos. For j=0,...,4 take frame 1+floor((4j+1)*length/20). Verify disjointness with all earlier frames, 1+floor((2j+1)*length/10). Keep every eligible occurrence, including low-visibility and previously observed track identities.",
+  "lists": "Reuse the published framewise geometry, top 20 and tie rules. Reference DPM, first Faster R-CNN, second SDP. Retain the target area and hundredth-rounded reference IoUs. Read the separate ground-truth file only for requested signed differences and for independent validation.",
+  "thresholds": ["1/2", "7/10"],
+  "primary": "IoU >= 1/2. Unit cost is one disclosed target occurrence. Report each video separately, then the whole panel as a different decision. Secondary sensitivity at 7/10.",
+  "order": "Decreasing public interval width, original input order at ties. Compare original order and uniform random permutations of only the unresolved occurrences. Use the same strict-sign or exact-tie stopping rule. Exact-gap exhaustive checks all unresolved contributions. Full manual baseline checks every occurrence.",
+  "random_repetitions": 1000,
+  "random_seed": "card-mva-review-v1",
+  "random_algorithm": "Rank occurrence identifiers by SHA-256 of seed|scope|threshold|replicate|frame_key|target_index, with lexical identity as a tie break; replicate 0..999. Archive every stopping count and use nearest-rank percentiles. Random bands describe order variability on the recorded data.",
+  "endpoints": "Report the reference hit gap, initial interval, total and unresolved targets, stopping counts, and certificates obtained by budgets floor(f*unresolved) for f=0,0.25,0.50,0.75,1. Retain every tie, adverse or initially decided result. No tuning on this panel.",
+  "hindsight": "Diagnostic lower bound under unit cost and the same stopping rule. For a negative true gap rank the reductions high_i - delta_i by decreasing size. For a positive true gap use delta_i - low_i. An exact tie requires every remaining nonzero width. Never use these quantities in a deployable schedule.",
+  "human_pilot": {
+    "scope": "Anonymous voluntary timing of interface-assisted verification of existing annotated boxes. No re-annotation or extrapolation from software time. No human outcome may be reported from a simulated participant.",
+    "videos": ["MOT17-02", "MOT17-09", "MOT17-13"],
+    "bins": [0, 2, 4],
+    "targets": "At most 12 eligible occurrences in each selected frame. If necessary take the 12 lowest SHA-256 keys of 'card-pilot-case-v1|frame_key|target_index', then restore input order.",
+    "tasks": "Each person sees each of the nine frame panels once. Within round r=0,1,2 take bin bins[r] and visit sequence (r+k) mod 3 for k=0,1,2. Assign condition (r+sequence_index+allocation) mod 3: width, uniform random, exhaustive all. Rotate allocation across readers. Each reader sees each method once per video and once per round.",
+    "random_order": "Use replicate zero with scope equal to the full frame key and the same public random seed.",
+    "procedure": "Same verification interface in all conditions. A target and the highest-overlap box from each list are shown with exact intersection and union; enter which lists reach at least one half. Detector identities and policy names hidden during the task. Record initial response accuracy and rechecks, and stop on the same sign rule for width and random. Exhaustive checks every occurrence.",
+    "timing": "Primary describes observed visible active time from starting a task through its final check, including erroneous responses and corrections. Record elapsed time separately, pause on tab hiding and explicit breaks. Reload with an open task invalidates its active time. Timing ends automatically at certification or exhaustion. Keep incomplete and interrupted records separate. Exclude training from timing.",
+    "analysis": "Descriptive by reader, frame, condition and target count; no imputed times. A single genuine reader is a pilot. Comparisons across readers require the three cyclic allocations and disclosure of sample size, error rate and missing times."
+  }
+}

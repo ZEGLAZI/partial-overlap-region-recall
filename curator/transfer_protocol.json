@@ -1,0 +1,10 @@
+{
+  "version": "2026-12-13.1",
+  "status": "Transfer design fixed before fetching numeric rows or computing results from the two TUD recordings. Extends, without changing, the MOT17 protocol.",
+  "cohort": "TUD-Campus (71 frames) and TUD-Stadtmitte (179 frames), both 640 by 480. These are the two TUD fixtures distributed as ground truth and submitted output pairs by py-motmetrics. Use all frame indices from 2 through the declared length with all positively marked nonempty ground-truth boxes. Retain frames with no targets. Frame 1 has no preceding frame.",
+  "gt_and_second": {"repo":"cheind/py-motmetrics","commit":"e5ae766fab03b804f485d7c95ee1809b94d32dcc","files":"motmetrics/data/TUD-{Campus,Stadtmitte}/{gt,test}.txt"},
+  "first_and_reference":{"repo":"abewley/sort","commit":"2236dff5019565958b84df7d871d41cc1db58ac7","files":"data/train/TUD-{Campus,Stadtmitte}/det/det.txt"},
+  "inputs": "First list: released Faster R-CNN detections from the SORT distribution in decreasing supplied score, stable in file order. Second list: archived py-motmetrics example tracker outputs, in source-row order. Up to 20 boxes per list after conversion to valid clipped half-open integer edges, with no tracking metric or identity matching. Reference: up to 20 released Faster R-CNN detections from the immediately preceding frame, copied onto the current grid without compensation.",
+  "inference": "Use the same hundredth-IoU record, thresholds, interval-width rule, file-order and uniform random baselines, full and unresolved exhaustive controls, hindsight diagnostic and fixed budgets as in protocol.json. Report each sequence and its pooled result even when the strategy loses or all decisions are already determined. These sequences and lists are different from MOT17; this is a transfer of the verification procedure, not a replication of the ranking between Faster R-CNN and SDP.",
+  "provenance": "Pin Git blob and SHA-256 digests of the six source files. These are public detector/annotation archives. The overlap-only packets are derived for this experiment; the sources do not demonstrate pre-existing operational retention of per-target overlap-only records."
+}

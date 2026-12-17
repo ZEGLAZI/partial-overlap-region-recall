@@ -1,0 +1,3 @@
+# Full numerical replay on Python 3.12. Small checks only require Python and C++17.
+numpy==2.3.5
+scipy==1.17.0

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CARD · Vérification de régions</title>
+<style>
+:root{color-scheme:light;--text:#192c35;--muted:#415b67;--teal:#075e61;--line:#c5d2d3}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:var(--text);font:16px/1.53 "Atkinson Hyperlegible Next","Segoe UI",sans-serif}main{max-width:900px;margin:2.2rem auto;padding:0 1rem}article{background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(1rem,3vw,2.2rem)}h1,h2,h3,p{margin:0 0 .75rem}h1{font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.15}h2{font-size:1.35rem}h3{font-size:1rem}small,.hint{color:var(--muted)}button,select{font:inherit;border:1px solid #81989e;border-radius:6px;padding:.52rem .9rem;background:white;color:var(--text)}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ba6a00;outline-offset:3px}button:hover{background:#e8f1ef}button.primary{background:var(--teal);color:white;border-color:var(--teal)}button:disabled{opacity:.55;cursor:default}.row,.answers{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center;margin:.9rem 0}.diagram-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.1rem 0}.tile{border:1px solid var(--line);border-radius:7px;padding:.8rem}.tile canvas{width:100%;height:160px;background:#f7f9f8;display:block;margin:.5rem 0}.numbers{font-variant-numeric:tabular-nums;font-weight:650}.note{border-left:3px solid var(--teal);padding:.3rem .8rem;background:#edf5f2;margin:1rem 0}.error{color:#8a381d;font-weight:600;min-height:1.5em}.tools{margin-top:1.2rem;border-top:1px solid var(--line);padding-top:.8rem}label{display:inline-block}body [hidden]{display:none!important}@media(max-width:600px){main{margin:.75rem auto}.diagram-grid{grid-template-columns:1fr;gap:.55rem}.tile canvas{height:110px}.answers button{flex:1 1 43%}}
+</style>
+<main><article>
+<header><p class="hint">CARD · Relecture de géométries MOT17</p><h1>Vérification de régions</h1></header>
+<section id="intro"><p>Dans neuf courts lots, tu consulteras des annotations existantes. Pour chaque cible, indique quelle liste atteint un recouvrement d’au moins 0,50. Chaque lot comprend au plus douze cibles. Le nombre de consultations dépend du lot.</p>
+<p>Les schémas représentent les coordonnées annotées. La cible a un contour noir continu et la proposition un contour bleu en tirets. Pour chaque liste, la proposition affichée est celle qui recouvre le mieux la cible. Le rapport est l’aire de l’intersection divisée par celle de l’union. À exactement 0,50, la cible est atteinte.</p>
+<p class="note">La session mesure le temps de consultation de ces fiches. Tu peux faire une pause, arrêter et exporter un journal partiel. Le fichier fonctionne hors ligne. Le journal contient un identifiant aléatoire, les réponses et leurs durées, sans nom ni adresse électronique. Tu choisis de le transmettre à la fin.</p>
+<div class="row"><label for="group">Groupe de passation</label><select id="group"><option value="0">A</option><option value="1">B</option><option value="2">C</option></select></div>
+<p class="hint">Pour une première passation seul, garde A. Plusieurs lecteurs peuvent répartir A, B et C à tour de rôle. Une seule passation par personne.</p>
+<label><input type="checkbox" id="consent"> J’accepte d’enregistrer ma session pour ce pilote.</label>
+<div class="row"><button id="practice" class="primary">Faire l’exemple</button></div></section>
+<section id="training" hidden><h2>Exemple sans chronométrage</h2><p>Liste A : 3 pixels d’intersection sur 6 d’union. Liste B : 2 pixels sur 6. Quelle liste atteint le seuil de 0,50 ?</p><div id="trainingAnswers" class="answers"></div><p id="trainingNote" class="error" aria-live="polite"></p></section>
+<section id="ready" hidden><h2 id="readyTitle"></h2><p>Clique lorsque tu es prêt. Le chronomètre du lot démarre à ce clic et s’arrête automatiquement à la fin du lot. Certains lots se terminent sans consultation.</p><button id="start" class="primary">Commencer le lot</button></section>
+<section id="review" hidden><h2 id="reviewTitle"></h2><p id="target"></p><div class="diagram-grid">
+<section class="tile"><h3>Liste A</h3><canvas id="canvasA" role="img" aria-label="Cible et meilleure proposition de la liste A"></canvas><div class="numbers" id="numbersA"></div></section>
+<section class="tile"><h3>Liste B</h3><canvas id="canvasB" role="img" aria-label="Cible et meilleure proposition de la liste B"></canvas><div class="numbers" id="numbersB"></div></section>
+</div><p class="hint">Noir continu : cible. Bleu en tirets : proposition. Le rapport affiché est tronqué à quatre décimales. Les deux aires entières donnent la valeur exacte.</p>
+<h3>Quelle liste atteint un recouvrement d’au moins 0,50 ?</h3><div id="reviewAnswers" class="answers"></div><p id="feedback" aria-live="polite" class="error"></p><button id="pause">Mettre en pause</button></section>
+<section id="paused" hidden><h2>Lot en pause</h2><p>Les boîtes restent masquées pendant la pause.</p><button id="resume" class="primary">Reprendre le lot</button></section>
+<section id="done" hidden><h2>Les neuf lots sont terminés</h2><p>Tu peux télécharger ton journal puis le joindre à la conversation pour que les résultats soient vérifiés. Garde une copie du fichier.</p><label><input type="checkbox" id="attest"> Je confirme que j’ai personnellement effectué cette passation.</label></section>
+<div id="tools" class="tools" hidden><button id="download">Télécharger le journal</button><span id="storageHint" class="hint" aria-live="polite"></span></div>
+</article></main>
+<script type="application/json" id="tasks">__TASKS_JSON__</script>
+<script>
+"use strict";
+const tasks = JSON.parse(document.getElementById("tasks").textContent);
+const version = "__PILOT_VERSION__";
+const qa = new URLSearchParams(location.search).get("qa") === "1";
+const storeKey = version + (qa ? "-qa" : "-human");
+const policies = ["width","random","exhaustive"];
+const labels = ["Aucune","B seulement","A seulement","Les deux"];
+const stages = ["intro","training","ready","review","paused","done"];
+const el = id => document.getElementById(id);
+let state = null, tick = 0, lastClick = -Infinity;
+try { state = JSON.parse(localStorage.getItem(storeKey)); } catch (_) {}
+function commit(){
+  try { localStorage.setItem(storeKey,JSON.stringify(state)); }
+  catch (_) { el("storageHint").textContent="La sauvegarde locale est indisponible. Garde cette page ouverte et exporte le journal."; }
+}
+function recordTime(){
+  if(state && state.phase==="review" && tick!==null){
+    const now=performance.now();
+    current().active += Math.max(0,now-tick);
+    tick=now;
+  }
+}
+function current(){return state.blocks[state.blocks.length-1];}
+function task(){return tasks[current().index];}
+function queue(){return task().orders[current().policy];}
+function card(){return task().cards.find(c=>c.j===queue()[current().checks]);}
+function outcome(lo,hi){return lo>0?1:hi<0?-1:lo===0&&hi===0?0:null;}
+function phase(name){state.phase=name;commit();render();}
+function randomId(){
+  const bytes=new Uint8Array(12); crypto.getRandomValues(bytes);
+  return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+}
+function blank(){
+  return {version:version,mode:qa?"qa":"participant",session:randomId(),allocation:Number(el("group").value),
+          consent:true,trainingPassed:false,phase:"training",blocks:[],attested:false};
+}
+function elapsed(b){return Math.max(0,Date.now()-b.wallStart);}
+function draw(canvas,rect,other){
+  const width=canvas.clientWidth||300, height=canvas.clientHeight||160, ratio=window.devicePixelRatio||1;
+  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+  const ctx=canvas.getContext("2d");ctx.scale(ratio,ratio);
+  const boxes=other?[rect,other]:[rect];
+  const x0=Math.min(...boxes.map(b=>b[0])),y0=Math.min(...boxes.map(b=>b[1]));
+  const x1=Math.max(...boxes.map(b=>b[2])),y1=Math.max(...boxes.map(b=>b[3]));
+  const s=Math.min((width-20)/Math.max(x1-x0,1),(height-20)/Math.max(y1-y0,1));
+  const dx=(width-(x1-x0)*s)/2,dy=(height-(y1-y0)*s)/2;
+  function box(b,stroke,dash){
+    ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.setLineDash(dash);
+    ctx.strokeRect(dx+(b[0]-x0)*s,dy+(b[1]-y0)*s,(b[2]-b[0])*s,(b[3]-b[1])*s);
+  }
+  box(rect,"#1e2d35",[]);if(other)box(other,"#007caa",[6,4]);
+}
+function displayCard(){
+  const b=current(), t=task(), c=card();
+  el("reviewTitle").textContent="Lot "+(b.index+1)+" sur 9 · consultation "+(b.checks+1);
+  el("target").textContent=t.key.replace("/"," · image ")+" · cible annotée "+c.track+" · rectangle ["+c.rect.join(", ")+"]";
+  for(const [letter,record] of [["A",c.a],["B",c.b]]){
+    draw(el("canvas"+letter),c.rect,record.box);
+    const approx=(Math.floor(10000*record.i/record.u)/10000).toFixed(4).replace(".",",");
+    el("numbers"+letter).textContent=record.box?"Intersection / union = "+record.i+" / "+record.u+" ≈ "+approx:"Liste vide · recouvrement 0";
+  }
+}
+function render(){
+  const active=state?state.phase:"intro";
+  for(const name of stages)el(name).hidden=name!==active;
+  el("tools").hidden=!state||!state.trainingPassed;
+  if(active==="ready")el("readyTitle").textContent="Lot "+(state.blocks.length+1)+" sur 9";
+  if(active==="review")displayCard();
+  if(active==="done")el("attest").checked=state.attested;
+}
+function finish(){
+  recordTime();
+  const b=current();
+  b.wall=elapsed(b);b.result=outcome(b.lo,b.hi);b.done=true;
+  if(b.result===null)throw new Error("Unresolved comparison at completion");
+  tick=null;
+  phase(state.blocks.length===tasks.length?"done":"ready");
+}
+function maybeFinish(){
+  const b=current();
+  if(b.policy==="exhaustive"?b.checks===queue().length:outcome(b.lo,b.hi)!==null){finish();return true;}
+  return false;
+}
+function begin(){
+  if(state.phase!=="ready")return;
+  const i=state.blocks.length,t=tasks[i];
+  const pol=policies[(t.round+t.seq+state.allocation)%3];
+  state.blocks.push({index:i,key:t.key,policy:pol,wallStart:Date.now(),active:0,wall:0,checks:0,
+    lo:t.low,hi:t.high,events:[],breaks:[],timingValid:true,done:false,result:null});
+  state.phase="review";tick=performance.now();
+  el("feedback").textContent="";
+  if(!maybeFinish()){commit();render();}
+}
+function respond(answer){
+  if(state.phase!=="review"||performance.now()-lastClick<200)return;
+  lastClick=performance.now();recordTime();
+  const b=current(), c=card();
+  const expected=2*Number(2*c.a.i>=c.a.u)+Number(2*c.b.i>=c.b.u);
+  const correct=answer===expected;
+  b.events.push({j:c.j,answer:answer,correct:correct,activeMs:Math.round(b.active),wallMs:elapsed(b)});
+  if(!correct){
+    el("feedback").textContent="Vérifie les deux rapports (intersection / union) et le seuil de 0,50.";
+    commit();return;
+  }
+  const delta=Math.floor(answer/2)-(answer%2);
+  b.lo+=delta-c.lo;b.hi-=c.hi-delta;b.checks++;
+  el("feedback").textContent="";
+  if(!maybeFinish()){commit();render();}
+}
+function pause(reason){
+  if(!state||state.phase!=="review")return;
+  recordTime();const b=current();
+  b.breaks.push({action:"pause",reason:reason,wallMs:elapsed(b),activeMs:Math.round(b.active)});
+  b.wall=elapsed(b);tick=null;phase("paused");
+}
+function resume(){
+  if(state.phase!=="paused")return;
+  const b=current();b.breaks.push({action:"resume",wallMs:elapsed(b),activeMs:Math.round(b.active)});
+  tick=performance.now();phase("review");
+}
+function exportLog(){
+  if(!state||!state.trainingPassed)return;
+  if(state.phase==="review")pause("export");
+  if(state.phase==="done"&&!state.attested&&!qa){
+    el("storageHint").textContent="Confirme ta passation avant d’exporter le journal complet.";return;
+  }
+  const blocks=state.blocks.map(b=>({index:b.index,key:b.key,policy:b.policy,checks:b.checks,done:b.done,
+    result:b.result,lo:b.lo,hi:b.hi,timingValid:b.timingValid,
+    activeMs:Math.round(b.active),wallMs:b.done?b.wall:elapsed(b),events:b.events,breaks:b.breaks}));
+  const output={version:version,mode:state.mode,session:state.session,consent:state.consent,
+    trainingPassed:state.trainingPassed,attested:state.attested,allocation:state.allocation,
+    complete:state.phase==="done",blocks:blocks};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(output,null,2)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download="CARD_MVA_lecture_"+state.session+".json";
+  a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function buttons(container,action){
+  for(let i=0;i<4;i++){const btn=document.createElement("button");btn.textContent=labels[i];
+    btn.addEventListener("click",()=>action(i));el(container).appendChild(btn);}
+}
+buttons("trainingAnswers",a=>{
+  if(a!==2){el("trainingNote").textContent="3/6 atteint le seuil. 2/6 est inférieur au seuil. Réessaie.";return;}
+  state.trainingPassed=true;phase("ready");
+});
+buttons("reviewAnswers",respond);
+el("practice").onclick=()=>{if(!el("consent").checked){el("consent").focus();return;}
+  state=blank();phase("training");};
+el("start").onclick=begin;el("pause").onclick=()=>pause("manual");el("resume").onclick=resume;
+el("download").onclick=exportLog;el("attest").onchange=()=>{state.attested=el("attest").checked;commit();};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause("hidden");});
+window.addEventListener("pagehide",()=>pause("pagehide"));
+window.addEventListener("resize",()=>{if(state&&state.phase==="review")displayCard();});
+if(state&&(state.phase==="paused"||state.phase==="review")){
+  const b=current();b.timingValid=false;
+  b.breaks.push({action:"reload",wallMs:elapsed(b),activeMs:Math.round(b.active)});
+  state.phase="paused";tick=null;commit();
+}
+render();
+</script>
+</html>

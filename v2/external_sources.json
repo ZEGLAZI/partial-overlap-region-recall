@@ -1,0 +1,92 @@
+[
+  {
+    "seq": "ETH-Sunnyday",
+    "repo": "jiahongljh/OA-MOTAKF",
+    "path": "benchmarks/MOT15/ETH-Sunnyday/seqinfo.ini",
+    "kind": "ini",
+    "ref": "ff2036cf4ddee289aec4d9e5cc03bdd734580b7a",
+    "blob": "42f5f23cabfbf8f5ea84e753590fef24df405eb7",
+    "url": "https://github.com/jiahongljh/OA-MOTAKF/blob/ff2036cf4ddee289aec4d9e5cc03bdd734580b7a/benchmarks/MOT15/ETH-Sunnyday/seqinfo.ini",
+    "sha256": "6cf3e9356800a1e7bc21a97211b6c2ebde1eab0f873e9a971179cdbb1fa4cc81"
+  },
+  {
+    "seq": "ETH-Sunnyday",
+    "repo": "jiahongljh/OA-MOTAKF",
+    "path": "benchmarks/MOT15/ETH-Sunnyday/gt/gt.txt",
+    "kind": "gt",
+    "ref": "ff2036cf4ddee289aec4d9e5cc03bdd734580b7a",
+    "blob": "482593a5fdb0e40620395c7711ddaf234748d9dd",
+    "url": "https://github.com/jiahongljh/OA-MOTAKF/blob/ff2036cf4ddee289aec4d9e5cc03bdd734580b7a/benchmarks/MOT15/ETH-Sunnyday/gt/gt.txt",
+    "sha256": "8512238ab123a7ac06a004c90bd3ff7f7099c5644b3ac0fcdf757711fca23a40"
+  },
+  {
+    "seq": "ETH-Sunnyday",
+    "repo": "abewley/sort",
+    "path": "data/train/ETH-Sunnyday/det/det.txt",
+    "kind": "det",
+    "ref": "2236dff5019565958b84df7d871d41cc1db58ac7",
+    "blob": "e807dbd8ab1d37e1bba4a7de9de7bdd842bc3279",
+    "url": "https://github.com/abewley/sort/blob/2236dff5019565958b84df7d871d41cc1db58ac7/data/train/ETH-Sunnyday/det/det.txt",
+    "sha256": "3b8e765910d9046fdaac8af130e998d50ebffef4c7e57f4fc80dde248680bf71"
+  },
+  {
+    "seq": "KITTI-13",
+    "repo": "jiahongljh/OA-MOTAKF",
+    "path": "benchmarks/MOT15/KITTI-13/seqinfo.ini",
+    "kind": "ini",
+    "ref": "ff2036cf4ddee289aec4d9e5cc03bdd734580b7a",
+    "blob": "cdb2278b92910e92cef825dc71812be1be4b559a",
+    "url": "https://github.com/jiahongljh/OA-MOTAKF/blob/ff2036cf4ddee289aec4d9e5cc03bdd734580b7a/benchmarks/MOT15/KITTI-13/seqinfo.ini",
+    "sha256": "12d63a5f3eead91fbcce9d62721ae58d715c9e5fcd465482bd9473faa7e05d3d"
+  },
+  {
+    "seq": "KITTI-13",
+    "repo": "jiahongljh/OA-MOTAKF",
+    "path": "benchmarks/MOT15/KITTI-13/gt/gt.txt",
+    "kind": "gt",
+    "ref": "ff2036cf4ddee289aec4d9e5cc03bdd734580b7a",
+    "blob": "a1db704c44e9267cfefaa713b12ae6d1957b91e4",
+    "url": "https://github.com/jiahongljh/OA-MOTAKF/blob/ff2036cf4ddee289aec4d9e5cc03bdd734580b7a/benchmarks/MOT15/KITTI-13/gt/gt.txt",
+    "sha256": "2b823d733c19671b9c3acde880f5b3e4e2f65e7561c29e080605f2d7c3789868"
+  },
+  {
+    "seq": "KITTI-13",
+    "repo": "abewley/sort",
+    "path": "data/train/KITTI-13/det/det.txt",
+    "kind": "det",
+    "ref": "2236dff5019565958b84df7d871d41cc1db58ac7",
+    "blob": "1aab5516e7a9e9f54ac253e32717573772669a6f",
+    "url": "https://github.com/abewley/sort/blob/2236dff5019565958b84df7d871d41cc1db58ac7/data/train/KITTI-13/det/det.txt",
+    "sha256": "ea574663e858d5cfa0ae31bf8ebe87c5b0dbe660f2912836359999070516247e"
+  },
+  {
+    "seq": "PETS09-S2L1",
+    "repo": "jiahongljh/OA-MOTAKF",
+    "path": "benchmarks/MOT15/PETS09-S2L1/seqinfo.ini",
+    "kind": "ini",
+    "ref": "ff2036cf4ddee289aec4d9e5cc03bdd734580b7a",
+    "blob": "6b7a342407f6fae7382482b748543c748b85931c",
+    "url": "https://github.com/jiahongljh/OA-MOTAKF/blob/ff2036cf4ddee289aec4d9e5cc03bdd734580b7a/benchmarks/MOT15/PETS09-S2L1/seqinfo.ini",
+    "sha256": "1ecb786b02278317278e1e8e4c6f0aef710ec065f62d4874b6b28638c1e9cff0"
+  },
+  {
+    "seq": "PETS09-S2L1",
+    "repo": "jiahongljh/OA-MOTAKF",
+    "path": "benchmarks/MOT15/PETS09-S2L1/gt/gt.txt",
+    "kind": "gt",
+    "ref": "ff2036cf4ddee289aec4d9e5cc03bdd734580b7a",
+    "blob": "ff95238860788fdac5bcb4192a033f4edcdda6ab",
+    "url": "https://github.com/jiahongljh/OA-MOTAKF/blob/ff2036cf4ddee289aec4d9e5cc03bdd734580b7a/benchmarks/MOT15/PETS09-S2L1/gt/gt.txt",
+    "sha256": "9759f51a2429b17e1f4dfdd76cf9731ca02097069298914b51d35bb9045baf1d"
+  },
+  {
+    "seq": "PETS09-S2L1",
+    "repo": "abewley/sort",
+    "path": "data/train/PETS09-S2L1/det/det.txt",
+    "kind": "det",
+    "ref": "2236dff5019565958b84df7d871d41cc1db58ac7",
+    "blob": "a0e8bc716ff9b1c670b512629b70d12eeaaf6ae8",
+    "url": "https://github.com/abewley/sort/blob/2236dff5019565958b84df7d871d41cc1db58ac7/data/train/PETS09-S2L1/det/det.txt",
+    "sha256": "fc33fb0490c850dae6349f12b76c594ed0a4fac96b68b4b2cd759885f2ea49cc"
+  }
+]

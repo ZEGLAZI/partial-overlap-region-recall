@@ -1,0 +1,31 @@
+Source acknowledgements for the external evaluation records
+
+German CARD photographs: Gasser Elazab and colleagues, CARD. The figures use cropped images with overlays. German subsets: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The Italian subset is available separately under CC BY-NC 4.0. Dataset: https://huggingface.co/CARD-Data
+
+Pothole photographs: Rui Fan and colleagues, Pothole Detection Datasets. Figure 5 of the manuscript and Figure S3 of Online Resource 1 show crops with overlays. The three unmodified photographs for Figure 5 are included in access_example/photos (dataset2/rgb/05.png, 27.png and 29.png). Repository: https://github.com/ruirangerfan/stereo_pothole_datasets. The upstream MIT notice is reproduced below and in experiment/external/Fan_release_LICENSE.txt.
+
+Other third-party material remains subject to the terms of its upstream source. The README and curator/transfer_sources.json and v2/external_sources.json identify the sources used to reconstruct the experimental records.
+
+MIT License
+
+Copyright (c) 2021 Rui (Ranger) Fan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Figure 8 shows derived counts and rectangle coordinates, not photographs. The six additional MOT15 videos use the source revisions and file digests listed in reuse/sources.json of Online Resource 2. Source annotation files for these six videos are not included.

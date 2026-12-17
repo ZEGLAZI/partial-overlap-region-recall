@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite this software and acknowledge the original data providers when using their datasets."
+type: software
+title: "Comparing region recall from partial box overlaps and previous detection results — evaluation code"
+version: "3.0.1"
+authors:
+  - family-names: "Zeglazi"
+    given-names: "Oussama"
+    affiliation: "LRIT URAC 29, Faculty of Sciences, Mohammed V University, Rabat, Morocco"
+    orcid: "https://orcid.org/0000-0002-5451-5996"
+abstract: >-
+  Exact bounds for differences in region recall with limited access to
+  bounding boxes. The software handles rounded intersection-over-union
+  values and reuses target-level responses from earlier comparisons.
+keywords:
+  - object localization
+  - region recall
+  - performance evaluation
+  - bounding boxes
+  - pedestrian detection
+  - road inspection

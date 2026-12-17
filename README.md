@@ -6,7 +6,7 @@ Two detectors may localize the same object with different boxes. If only its are
 
 ## Reproduce the study
 
-Version **3.1.0** provides two ways to reproduce the comparisons. The **video experiments** run from a clean checkout and public benchmark files. They include the comparison of 31,261 pedestrian occurrences and the follow-up on 9,276 earlier occurrences. The **complete study** also needs 88 numerical files for the road measurements, controls and recorded timings. This checkout includes the [exact file list and SHA-256 digests](records/SHA256SUMS). Those 88 files are supplied separately by the corresponding author on request.
+Version **3.1.0** provides two ways to reproduce the comparisons. The **video experiments** run from a clean checkout and public benchmark files. They include the comparison of 31,261 pedestrian occurrences and the follow-up on 9,276 earlier occurrences. The **complete study** also needs 88 numerical files for the road measurements, controls and recorded timings. This checkout includes the [exact file list and SHA-256 digests](records/SHA256SUMS). All 88 inputs are available on [Zenodo v1](https://doi.org/10.5281/zenodo.25353189).
 
 The search operates on measurements and prediction lists. The annotations used to verify individual answers are kept separate from the search. No benchmark photographs, video frames, model weights or publication files are included here.
 
@@ -30,7 +30,13 @@ The video run verifies **44 rows** across Tables 7, 10, S3 and S6–S8. Check `.
 
 ## Reproduce all 18 tables
 
-Request the **88 numerical inputs for version 3.1.0** from the corresponding author using the contact given in the publication. The [dictionary](records/README.md) lists the contents. Set `--records` to the directory containing `card/`, `potholes/`, `mixed/`, `checks/`, `six/` and `timing/`. The example uses `../records`. Do not select the manifest directory inside the checkout.
+Download the 93 files from [Zenodo v1](https://doi.org/10.5281/zenodo.25353189) into `../dataset` (extract first if needed). From the repository root, restore the 88 inputs using the included utility. It checks all files against the frozen manifest before writing to a new directory.
+
+```bash
+python -B ../dataset/restore_records.py --out ../records
+```
+
+ The [dictionary](records/README.md) lists the contents. Set `--records` to the directory containing `card/`, `potholes/`, `mixed/`, `checks/`, `six/` and `timing/`. The example uses `../records`. Do not select the manifest directory inside the checkout.
 
 ```bash
 python -B tools/replay.py --run verify --records ../records

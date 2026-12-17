@@ -1,6 +1,6 @@
 # Evaluation records
 
-This directory contains a [manifest](SHA256SUMS) of the 88 files used for the [full replay](../README.md#reproduce-all-18-tables). The numerical inputs are obtained separately from the corresponding author. They are unnecessary for the [public video test](../README.md#quick-start). Supply their directory with `--records PATH`. Each NPY file holds one NumPy array without Python objects. Use `numpy.load(path, allow_pickle=False)`. CSV files have headings. Coordinates use half-open pixel rectangles. A repeated region in another frame is another occurrence.
+This directory contains a [manifest](SHA256SUMS) of the 88 files used for the [full replay](../README.md#reproduce-all-18-tables). Download the numerical inputs from [Zenodo v1](https://doi.org/10.5281/zenodo.25353189). See the [restoration instructions](../README.md#reproduce-all-18-tables). They are unnecessary for the [public video test](../README.md#quick-start). Supply their directory with `--records PATH`. Each NPY file holds one NumPy array without Python objects. Use `numpy.load(path, allow_pickle=False)`. CSV files have headings. Coordinates use half-open pixel rectangles. A repeated region in another frame is another occurrence.
 
 | Directory | Contents | Use |
 |---|---|---|
